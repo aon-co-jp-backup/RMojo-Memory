@@ -1,5 +1,8 @@
 # メモリ・ABI方針
 
+Rust のメモリ操作と相互変換 · [日本語](docs/memory/ja/POLICY.md) · [English](docs/memory/en/POLICY.md) · [العربية](docs/memory/ar/POLICY.md) · [فارسی](docs/memory/fa/POLICY.md) · [Українська](docs/memory/uk/POLICY.md) · [Español](docs/memory/es/POLICY.md) · [Français](docs/memory/fr/POLICY.md) · [Deutsch](docs/memory/de/POLICY.md) · [Português](docs/memory/pt/POLICY.md) · [Italiano](docs/memory/it/POLICY.md) · [简体中文](docs/memory/zh-CN/POLICY.md) · [繁體中文](docs/memory/zh-TW/POLICY.md) · [한국어](docs/memory/ko/POLICY.md) · [Русский](docs/memory/ru/POLICY.md) · [हिन्दी](docs/memory/hi/POLICY.md) · [Bahasa Indonesia](docs/memory/id/POLICY.md) · [Tiếng Việt](docs/memory/vi/POLICY.md) · [ไทย](docs/memory/th/POLICY.md) · [Türkçe](docs/memory/tr/POLICY.md) · [Polski](docs/memory/pl/POLICY.md) · [Nederlands](docs/memory/nl/POLICY.md) · [বাংলা](docs/memory/bn/POLICY.md) · [Svenska](docs/memory/sv/POLICY.md)
+
+
 1. **REST APIは作らない。** 本パッケージはプロセス内ネイティブライブラリとし、言語間呼び出しはC ABIまたは各言語バインディングを使う。
 2. **整数ハンドルのみ。** ABIで呼び出し側ポインターを受け取ったり返したりしない。符号付き入力をサイズやオフセットへ変換する前に検査する。
 3. **確保量を制限する。** 1バッファ、合計メモリ、ハンドル数の上限を維持する。FFI境界を越えてpanicせず、安定したエラーコードを返す。
