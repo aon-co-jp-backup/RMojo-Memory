@@ -1,0 +1,9 @@
+[package]
+name = "rmojo-memory"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Bounded Rust byte buffers for Mojo via an integer-only native ABI"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
