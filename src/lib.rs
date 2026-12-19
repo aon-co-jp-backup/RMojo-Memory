@@ -116,6 +116,25 @@ pub extern "C" fn rmem_get(id: i64, i: i64) -> i64 {
             .ok_or(-3)
     })
 }
+#[no_mangle]
+pub extern "C" fn rmem_write_u32_le(id: i64, offset: i64, value: i64) -> i64 {
+    run(|s| {
+        let value = u32::try_from(value).map_err(|_| -3i64)?;
+        let b = s.buffers.get_mut(&id).ok_or(-2i64)?;
+        let r = span(b.len(), offset, 4)?;
+        b[r].copy_from_slice(&value.to_le_bytes());
+        Ok(0)
+    })
+}
+#[no_mangle]
+pub extern "C" fn rmem_read_u32_le(id: i64, offset: i64) -> i64 {
+    run(|s| {
+        let b = s.buffers.get(&id).ok_or(-2i64)?;
+        let r = span(b.len(), offset, 4)?;
+        let bytes: [u8; 4] = b[r].try_into().map_err(|_| -3i64)?;
+        Ok(i64::from(u32::from_le_bytes(bytes)))
+    })
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -135,6 +154,10 @@ mod tests {
         assert_eq!(rmem_memcmp(b, 0, a, 0, 4), 1);
         assert_eq!(rmem_memmove(b, 0, b, 1, 3), 0);
         assert_eq!(rmem_memset(a, 0, 256, 2), -3);
+        assert_eq!(rmem_write_u32_le(a, 4, 0x12345678), -3);
+        assert_eq!(rmem_write_u32_le(a, 0, 0x12345678), 0);
+        assert_eq!(rmem_read_u32_le(a, 0), 0x12345678);
+        assert_eq!(rmem_read_u32_le(a, 5), -3);
         assert_eq!(rmem_memcpy(a, 0, b, i64::MAX, 3), -3);
         assert_eq!(rmem_memcpy(a, 4, a, 4, 0), 0);
         assert_eq!(rmem_free(a), 0);

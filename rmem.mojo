@@ -26,6 +26,18 @@ struct Memory:
             raise Error("rmem.get failed: " + String(result))
         return result
 
+    def write_u32_le(self, handle: Int64, offset: Int64, value: Int64) raises -> Int64:
+        var result = self.lib.call["rmem_write_u32_le", Int64](handle, offset, value)
+        if result < -1:
+            raise Error("rmem.write_u32_le failed: " + String(result))
+        return result
+
+    def read_u32_le(self, handle: Int64, offset: Int64) raises -> Int64:
+        var result = self.lib.call["rmem_read_u32_le", Int64](handle, offset)
+        if result < -1:
+            raise Error("rmem.read_u32_le failed: " + String(result))
+        return result
+
     def memset(self, dest: Int64, offset: Int64, value: Int64, n: Int64) raises -> Int64:
         var result = self.lib.call["rmem_memset", Int64](dest, offset, value, n)
         if result < -1:

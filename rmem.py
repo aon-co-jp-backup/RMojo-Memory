@@ -3,17 +3,20 @@ from contextlib import contextmanager
 from ctypes import CDLL, c_int64
 from pathlib import Path
 import sys
+import os
 
 _name = {"win32": "rmojo_memory.dll", "darwin": "librmojo_memory.dylib"}.get(
     sys.platform, "librmojo_memory.so"
 )
 _root = Path(__file__).resolve().parent
-_path = _root / _name
-if not _path.exists():
+_override = os.environ.get("RMEM_LIBRARY")
+_path = Path(_override).expanduser() if _override else _root / _name
+if not _override and not _path.exists():
     _path = _root / "target" / "release" / _name
 _lib = CDLL(str(_path))
 for _op, _argc in {"alloc": 1, "free": 1, "get": 2, "memset": 4,
-                   "memcpy": 5, "memmove": 5, "memcmp": 5}.items():
+                   "memcpy": 5, "memmove": 5, "memcmp": 5,
+                   "write_u32_le": 3, "read_u32_le": 2}.items():
     _fn = getattr(_lib, "rmem_" + _op)
     _fn.argtypes = [c_int64] * _argc
     _fn.restype = c_int64
@@ -41,6 +44,14 @@ def free(handle):
 
 def get(handle, offset):
     return _call("get", handle, offset)
+
+
+def write_u32_le(handle, offset, value):
+    _call("write_u32_le", handle, offset, value)
+
+
+def read_u32_le(handle, offset):
+    return _call("read_u32_le", handle, offset)
 
 
 def memset(dest, offset, value, n):

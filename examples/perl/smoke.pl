@@ -1,0 +1,20 @@
+use strict;
+use warnings;
+use FFI::Platypus 2.00;
+my $ffi = FFI::Platypus->new(api => 2);
+$ffi->lib($ENV{RMEM_LIBRARY} // 'librmojo_memory.so');
+$ffi->attach(rmem_alloc => ['sint64'] => 'sint64');
+$ffi->attach(rmem_free => ['sint64'] => 'sint64');
+$ffi->attach(rmem_get => ['sint64', 'sint64'] => 'sint64');
+$ffi->attach(rmem_memset => ['sint64', 'sint64', 'sint64', 'sint64'] => 'sint64');
+my $h = rmem_alloc(8);
+die "alloc failed: $h" if $h < 0;
+my $ok = eval {
+    my $status = rmem_memset($h, 0, 65, 8);
+    die "memset failed: $status" if $status < 0;
+    print rmem_get($h, 0), "\n";
+    1;
+};
+my $err = $@;
+rmem_free($h);
+die $err unless $ok;

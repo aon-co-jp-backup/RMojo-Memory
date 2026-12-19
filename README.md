@@ -1,48 +1,49 @@
-﻿# RMojo-Memory
+# RMojo-Memory
 
-**English.** Safe bounded Rust byte buffers callable from Python 3, official Mojo and RMojo. The C ABI exchanges integer handles only and never accepts caller pointers.
+RMojo-Memory is a bounded Rust byte-buffer library with a stable, integer-handle C ABI. Programs exchange handles, offsets, values and lengths; they never pass raw caller pointers to Rust. pl2pl uses this ABI as the shared memory-operation model when lowering supported buffer programs between languages.
 
-**日本語。** Python 3、公式Mojo、RMojoから利用できる、安全性と容量を制限したRust製バイトバッファです。C ABIは整数ハンドルのみを受け取り、呼び出し側のポインターを受け取りません。
+## Language routes
 
-## Languages / 対応言語
+| Language | Binding path | Status |
+|---|---|---|
+| Rust | Native Rust API and C ABI | Implemented; tested |
+| Python 3 | `rmem.py` / `ctypes` | Implemented; tested |
+| RMojo | Built-in `rmem` module | Implemented; tested |
+| Official Mojo | `rmem.mojo` / `OwnedDLHandle` | Executed with Modular Mojo 1.3.0 on Linux |
+| C, C++ | `include/rmojo_memory.h` | Executed on Linux |
+| VC++ | `include/rmojo_memory.h` | Header and example; MSVC runtime not verified |
+| C# and F# | P/Invoke | Executed with .NET 8 on Linux |
+| PHP | FFI | Executed with PHP FFI enabled |
+| Perl | FFI::Platypus | Executed with FFI::Platypus installed |
+| Ruby | Fiddle | Executed on Linux |
+| COBOL | native `CALL` to exported C symbols | Executed with GnuCOBOL on Linux |
+| Java, Kotlin, Go, Swift, Objective-C, JavaScript, TypeScript, Dart, Julia, R, Lua, Fortran, Zig | JNI/JNA, cgo, C module, Node addon, FFI, `ccall`, ISO_C_BINDING or C ABI | ABI routes documented; adapters and runtime tests remain |
 
-| Language | Interface | 言語 | 接続方法 |
-|---|---|---|---|
-| Rust | Native API / C ABI | Python 3 | rmem.py |
-| Mojo | rmem.mojo | RMojo | built-in import rmem |
-| C | C ABI | C++ | C ABI |
-| C# | P/Invoke adapter | F# | P/Invoke adapter |
-| Java | JNA/JNI adapter | Kotlin | JNA/JNI adapter |
-| Go | cgo adapter | Ruby | FFI adapter |
-| PHP | FFI adapter | Perl | FFI adapter |
-| Swift | C module | Objective-C | C module |
-| JavaScript | Node addon | TypeScript | Node addon |
-| Dart | FFI | Julia | ccall |
-| R | .C / Rcpp adapter | Lua | LuaJIT FFI |
-| Fortran | ISO_C_BINDING | Zig | C ABI |
+Adapters that call the shared library use the same Rust implementation. pl2pl's source-to-source conversion support is a separate, smaller subset; see [PORTING.md](PORTING.md). A binding existing does not imply that its compiler or generated converter output has been tested.
 
-Rust, Python, Mojo and RMojo adapters are implemented. The other entries describe available ABI approaches and still need dedicated adapters and tests. / Rust、Python、Mojo、RMojoの接続は実装済みです。その他はABIを介した接続案で、専用アダプターと試験が必要です。
+The shared-library smoke test ran in WSL Ubuntu 24.04. Official Mojo 1.3.0 loaded the Rust `cdylib` through `OwnedDLHandle` and printed `90`, `-1`, `120`, and `305419896`. Separately, the pl2pl two-input matrix executed successfully through Python, Rust, RMojo, C, C++, C#, F#, PHP, Perl, Ruby, and GnuCOBOL. That matrix did not compile generated source with official Mojo. VC++, Java, Go and the other listed ABI routes remain unverified.
 
-## Operations / 操作
+## Operations and limits
 
-- Allocate zeroed buffers, set, copy, move overlapping regions, compare bytes, read bytes and free handles.
-- Per buffer limit 20 MB, total live memory 64 MiB, maximum 4096 handles.
-- memcpy rejects overlapping regions. Use memmove for overlap.
-- No uninitialized memory or raw caller pointers cross the ABI.
-- memcmp returns -1, 0 or 1. Errors return a negative status.
-- Python context manager releases handles on exceptions.
+- Allocate, free, fill, copy, overlap-safe move, lexicographic byte comparison and checked byte reads.
+- Each buffer is at most 20,000,000 bytes; all live buffers total at most 64 MiB; at most 4,096 handles.
+- `memcpy` rejects overlapping regions. Use `memmove` when regions can overlap.
+- `memcmp` returns -1, 0 or 1; negative error codes are documented in `include/rmojo_memory.h`.
+- `MaybeUninit`, raw-pointer APIs, `bytemuck` and `zerocopy` type casts are not exposed as unchecked foreign pointers. Use explicit initialized byte ranges and endian-aware serialization.
+- Call `free` in a `finally`/scope guard when a language supports it.
 
-- ゼロ初期化、設定、コピー、重複を許す移動、バイト比較、読み出し、解放に対応します。
-- 1バッファ上限20 MB、同時確保64 MiB、最大4096ハンドルです。
-- memcpyは重複範囲を拒否します。重複時はmemmoveを使用します。
-- 未初期化領域や呼び出し側の生ポインターをABI越しに公開しません。
-- memcmpは-1、0、1を返します。エラーは負の状態値です。
-- Pythonのコンテキストマネージャーで例外時も解放します。
+## Build and test
 
-## Build / ビルド
+```sh
+cargo test --locked
+cargo build --release --locked
+python -m unittest -v test_memory.py
+```
 
-    cargo test --locked
-    cargo build --release --locked
-    python -m unittest -v test_memory.py
+Build output: `target/release/librmojo_memory.so` (Linux/Android), `librmojo_memory.dylib` (macOS) or `rmojo_memory.dll` (Windows).
 
-[Porting and security](docs/PORTING.md) · [Policy](docs/POLICY.md) · [Resume](docs/RESUME.md)
+## README translations
+
+This README is maintained in 20 languages: [English](README.md), [日本語](README.japan.md), [Español](README.es.md), [Français](README.fr.md), [Deutsch](README.de.md), [Português](README.pt.md), [Italiano](README.it.md), [简体中文](README.zh-CN.md), [繁體中文](README.zh-TW.md), [한국어](README.ko.md), [Русский](README.ru.md), [العربية](README.ar.md), [हिन्दी](README.hi.md), [Bahasa Indonesia](README.id.md), [Tiếng Việt](README.vi.md), [ไทย](README.th.md), [Türkçe](README.tr.md), [Polski](README.pl.md), [Nederlands](README.nl.md), [বাংলা](README.bn.md).
+
+See [AGENTS.md](AGENTS.md), [POLICY.md](POLICY.md), [PORTING.md](PORTING.md) and [RESUME.md](RESUME.md) before extending bindings or converters.

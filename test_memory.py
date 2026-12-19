@@ -19,6 +19,12 @@ class MemoryTest(unittest.TestCase):
         self.assertEqual(m.memcmp(a, 0, b, 0, 8), -1)
         self.assertEqual(m.memcmp(b, 0, a, 0, 8), 1)
         self.assertEqual(m.memcmp(a, 8, b, 8, 0), 0)
+        m.write_u32_le(a, 0, 0x12345678)
+        self.assertEqual(m.read_u32_le(a, 0), 0x12345678)
+        with self.assertRaises(ValueError):
+            m.write_u32_le(a, 5, 1)
+        with self.assertRaises(ValueError):
+            m.read_u32_le(a, 5)
 
     def test_cleanup(self):
         with self.assertRaises(RuntimeError):
